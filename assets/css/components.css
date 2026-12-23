@@ -1,0 +1,1232 @@
+/* ==========================================================================
+   77 — components.css
+   Vocabulario visual compartido: botones, cards, chips, campos, paneles,
+   resultados, avisos, toasts y estados. Lo consumen index.html, app.js,
+   tool-shell.js y las 30 herramientas.
+   --------------------------------------------------------------------------
+   Contrato de clases (quien renderiza debe respetarlo):
+     · data-category="<id>" en card/chip/panel/sección pinta su --cat.
+     · app.js setea --i (índice) en cada .tool-card para la entrada escalonada.
+     · Estados: [aria-pressed], .is-loading, .is-copied, .is-updated,
+       .is-error, .is-empty, .is-leaving, .field--invalid.
+     · tool-shell.js añade .is-updated al .result y la quita en animationend.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. EXTENSIÓN DE TOKENS
+   -------------------------------------------------------------------------- */
+:root {
+  /* Rojo de marca lo bastante profundo para texto blanco encima (AA). */
+  --brand-deep: color-mix(in srgb, var(--brand) 78%, #1a0505);
+  /* Texto de acento legible en ambos temas: se acerca al color de tinta. */
+  --cat-ink: color-mix(in srgb, var(--cat, var(--brand)) 75%, var(--text));
+}
+
+/* --------------------------------------------------------------------------
+   1. COLOR POR CATEGORÍA (ids de registry.js)
+   -------------------------------------------------------------------------- */
+.tool-card,
+.chip,
+.panel,
+.section-head,
+.tool-icon {
+  --cat: var(--brand);
+}
+
+[data-category="generadores"]  { --cat: var(--cat-generadores); }
+[data-category="conversores"]  { --cat: var(--cat-conversores); }
+[data-category="texto-datos"]  { --cat: var(--cat-texto-datos); }
+[data-category="calculadoras"] { --cat: var(--cat-calculadoras); }
+[data-category="css-dev"]      { --cat: var(--cat-css-dev); }
+[data-category="extras"]       { --cat: var(--cat-extras); }
+
+/* --------------------------------------------------------------------------
+   2. BOTONES
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  padding: var(--s-2) var(--s-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-s);
+  font-family: var(--font-sans);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: var(--lh-snug);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform var(--dur-1) var(--ease-spring),
+    background var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Primario: rojo suizo profundo, filo superior mecanizado. */
+.btn--primary {
+  background: var(--brand-deep);
+  color: var(--brand-ink);
+  border-color: color-mix(in srgb, var(--brand) 55%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--shadow-1);
+}
+
+.btn--primary:active {
+  background: color-mix(in srgb, var(--brand-deep) 88%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Contorno: acción secundaria neutra. */
+.btn--outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-2);
+}
+
+.btn--outline:active {
+  background: var(--surface-2);
+  border-color: var(--text-3);
+}
+
+/* Fantasma: acciones terciarias, barras de herramientas. */
+.btn--ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.btn--ghost:active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Suave: acción secundaria con acento de marca. */
+.btn--soft {
+  background: var(--brand-soft);
+  color: color-mix(in srgb, var(--brand) 75%, var(--text));
+  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+.btn--soft:active {
+  background: color-mix(in srgb, var(--brand) 26%, transparent);
+}
+
+/* Peligro: destructivo sin gritar (tinte + tinta legible). */
+.btn--danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: color-mix(in srgb, var(--danger) 78%, var(--text));
+  border-color: color-mix(in srgb, var(--danger) 38%, transparent);
+}
+
+.btn--danger:active {
+  background: color-mix(in srgb, var(--danger) 26%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    background: var(--brand);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), var(--glow-brand);
+  }
+  .btn--outline:hover { border-color: var(--text-3); background: var(--surface-2); }
+  .btn--ghost:hover   { background: var(--surface-2); color: var(--text); }
+  .btn--soft:hover    { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+  .btn--danger:hover  { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+}
+
+/* Tamaños y ancho. --s sigue siendo táctil (44/48px). */
+.btn--s {
+  min-height: var(--tap-min);
+  padding: var(--s-1) var(--s-4);
+  font-size: var(--fs-s);
+}
+
+.btn--l {
+  min-height: 56px;
+  padding: var(--s-3) var(--s-7);
+  font-size: var(--fs-l);
+}
+
+.btn--block { width: 100%; }
+
+/* Cargando: spinner integrado, sin duplicar listeners ni texto. */
+.btn.is-loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.btn.is-loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin77 0.7s linear infinite;
+}
+
+/* Copiado: confirmación verde efímera (tool-shell / clipboard.js). */
+.btn.is-copied,
+.icon-btn.is-copied {
+  color: var(--success) !important;
+  border-color: color-mix(in srgb, var(--success) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--success) 12%, transparent) !important;
+  animation: pop77 0.3s var(--ease-spring);
+}
+
+/* --------------------------------------------------------------------------
+   3. BOTONES DE ICONO (fav, copiar, descargar, tema…)
+   -------------------------------------------------------------------------- */
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-l);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-1) var(--ease-spring),
+    background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+.icon-btn[aria-pressed="true"] {
+  color: color-mix(in srgb, var(--brand) 78%, var(--text));
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+}
+
+/* Estrella de favorito: ámbar encendido + rebote. */
+.icon-btn--fav[aria-pressed="true"] {
+  color: var(--amber-500);
+  background: color-mix(in srgb, var(--amber-500) 14%, transparent);
+  border-color: color-mix(in srgb, var(--amber-500) 40%, transparent);
+  animation: pop77 0.3s var(--ease-spring);
+}
+
+/* Contador pequeño sobre el botón (favoritos en la cabecera). */
+.icon-btn__dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. MARCA, VOLVER, ICONO DE HERRAMIENTA
+   -------------------------------------------------------------------------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap-min);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-s);
+  background: var(--grad-brand);
+  background-size: 220% 100%;
+  color: #ffffff;
+  font-size: var(--fs-l);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  box-shadow: var(--glow-brand), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: pan77 14s var(--ease-inout) infinite alternate;
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand__name {
+  font-weight: 800;
+  font-size: var(--fs-m);
+  letter-spacing: var(--tracking-tight);
+}
+
+.brand__tag {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap-min);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link::before {
+  content: "←";
+  font-size: var(--fs-m);
+  font-weight: 700;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.back-link:active {
+  color: var(--brand);
+}
+
+.back-link:active::before {
+  transform: translateX(-3px);
+}
+
+/* Pastilla de emoji con el color de su categoría. */
+.tool-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--cat) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cat) 35%, transparent);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.tool-icon--l {
+  width: 64px;
+  height: 64px;
+  font-size: 34px;
+  border-radius: var(--r-l);
+}
+
+/* --------------------------------------------------------------------------
+   5. BADGES Y TAGS
+   -------------------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge--cat {
+  background: color-mix(in srgb, var(--cat) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cat) 42%, transparent);
+  color: color-mix(in srgb, var(--cat) 75%, var(--text));
+}
+
+.badge--exp {
+  background: color-mix(in srgb, var(--amber-500) 14%, transparent);
+  border-color: color-mix(in srgb, var(--amber-500) 42%, transparent);
+  color: color-mix(in srgb, var(--amber-500) 78%, var(--text));
+}
+
+.badge--ok {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  border-color: color-mix(in srgb, var(--success) 42%, transparent);
+  color: color-mix(in srgb, var(--success) 78%, var(--text));
+}
+
+.badge--err {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 42%, transparent);
+  color: color-mix(in srgb, var(--danger) 78%, var(--text));
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.tag::before {
+  content: "#";
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   6. CHIPS DE FILTRO (fila deslizable con snap)
+   -------------------------------------------------------------------------- */
+.chip-row {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip-row::-webkit-scrollbar { height: 6px; }
+.chip-row::-webkit-scrollbar-thumb { border: 0; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  scroll-snap-align: start;
+  min-height: var(--tap-min);
+  padding: var(--s-1) var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--dur-1) var(--ease-spring),
+    background var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.chip:active { transform: scale(0.95); }
+
+.chip__count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cat) 17%, transparent);
+  border-color: color-mix(in srgb, var(--cat) 55%, transparent);
+  color: color-mix(in srgb, var(--cat) 75%, var(--text));
+}
+
+.chip[aria-pressed="true"] .chip__count {
+  color: inherit;
+  opacity: 0.8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover { border-color: var(--border-2); color: var(--text); }
+}
+
+/* --------------------------------------------------------------------------
+   7. BUSCADOR
+   -------------------------------------------------------------------------- */
+.search {
+  position: relative;
+}
+
+.search__icon {
+  position: absolute;
+  left: var(--s-4);
+  top: 50%;
+  translate: 0 -50%;
+  width: 20px;
+  height: 20px;
+  color: var(--text-3);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M13 13l4.5 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M13 13l4.5 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.search:focus-within .search__icon {
+  color: var(--focus);
+}
+
+.search__input {
+  min-height: 52px;
+  padding-left: var(--s-9);
+  padding-right: var(--s-9);
+}
+
+.search__clear {
+  position: absolute;
+  right: var(--s-1);
+  top: 50%;
+  translate: 0 -50%;
+  width: 40px;
+  height: 40px;
+  font-size: var(--fs-m);
+}
+
+/* --------------------------------------------------------------------------
+   8. CAMPOS Y CONTROLES DE FORMULARIO
+   -------------------------------------------------------------------------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.field__label {
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.field__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.field__error {
+  display: none;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--danger) 80%, var(--text));
+}
+
+.field--invalid { animation: shake77 0.3s var(--ease-out); }
+.field--invalid :is(input, textarea, select) { border-color: var(--danger); }
+.field--invalid .field__error { display: block; }
+
+.form-grid {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+
+/* Input con botón adosado (copiar, generar, ir…). */
+.input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.input-group > input {
+  flex: 1;
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.input-group > .btn {
+  flex: none;
+  min-height: var(--control-h);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Slider con etiqueta y valor en vivo. */
+.range-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.range-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.range-field__head output {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  padding: 2px 8px;
+}
+
+/* Interruptor: pista grande, área táctil completa en la etiqueta. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap-min);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switch__track {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  border: 1px solid var(--border-2);
+  transition: background var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  box-shadow: var(--shadow-1);
+  transition: translate var(--dur-2) var(--ease-spring),
+    width var(--dur-1) var(--ease-out);
+}
+
+.switch input:checked + .switch__track {
+  background: var(--brand);
+  border-color: var(--brand-deep);
+}
+
+.switch input:checked + .switch__track::after {
+  translate: 22px 0;
+  background: #ffffff;
+}
+
+.switch:active .switch__track::after { width: 28px; }
+.switch input:checked:active + .switch__track::after { translate: 18px 0; }
+
+.switch input:focus-visible + .switch__track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.switch__label {
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.switch input:checked ~ .switch__label { color: var(--text); }
+
+/* Control segmentado (encode/decode, sistemas de unidades…). */
+.seg {
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+}
+
+.seg__btn {
+  flex: 1;
+  min-height: var(--tap-min);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-spring);
+}
+
+.seg__btn:active { transform: scale(0.96); }
+
+.seg__btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--border-2);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
+}
+
+/* --------------------------------------------------------------------------
+   9. PANELES, ACCIONES Y CABECERAS DE SECCIÓN
+   -------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.panel--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.panel__title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--cat, var(--brand));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.actions--end { justify-content: flex-end; }
+.actions--stretch > .btn { flex: 1 1 160px; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.section-head__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-xl);
+}
+
+.section-head__title::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--cat);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cat) 55%, transparent);
+}
+
+.section-head__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   10. CARD DE HERRAMIENTA
+   Estructura:
+     article.tool-card[data-category][style="--i:n"]
+       div.tool-card__top → .tool-icon + .badge? + button.icon-btn--fav
+       h3.tool-card__title > a[href]   (enlace extendido a toda la card)
+       p.tool-card__desc
+       div.tool-card__tags → span.tag…
+   -------------------------------------------------------------------------- */
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background:
+    radial-gradient(140px 90px at 100% 0%,
+      color-mix(in srgb, var(--cat) 11%, transparent), transparent 70%),
+    var(--grad-steel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  animation: rise77 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+/* Rail lateral con el color de la categoría. */
+.tool-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cat);
+  opacity: 0.85;
+}
+
+.tool-card:active {
+  transform: scale(0.985);
+  border-color: color-mix(in srgb, var(--cat) 45%, var(--border));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--cat) 45%, var(--border));
+    box-shadow: var(--shadow-2);
+  }
+}
+
+.tool-card:has(.tool-card__title a:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tool-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.tool-card__top .icon-btn--fav {
+  margin-left: auto;
+  z-index: 2; /* por encima del enlace extendido */
+}
+
+.tool-card__title {
+  font-size: var(--fs-l);
+  line-height: var(--lh-snug);
+}
+
+.tool-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tool-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.tool-card__title a:focus-visible { outline: none; }
+
+.tool-card__desc {
+  font-size: var(--fs-s);
+  line-height: 1.5;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3em;
+}
+
+.tool-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin-top: auto;
+  padding-top: var(--s-1);
+}
+
+/* --------------------------------------------------------------------------
+   11. RESULTADOS Y ESTADÍSTICAS
+   -------------------------------------------------------------------------- */
+.result {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  overflow: hidden;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+
+.result__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.result__title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.result__tools {
+  display: flex;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+
+.result__body {
+  padding: var(--s-4);
+  min-height: 72px;
+  max-height: 340px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.result__body:empty::before {
+  content: attr(data-empty);
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.result--lg .result__body {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+}
+
+.result.is-empty .result__body { color: var(--text-3); }
+
+.result.is-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.result.is-error .result__body {
+  color: color-mix(in srgb, var(--danger) 80%, var(--text));
+}
+
+.result.is-updated { animation: okflash77 0.55s var(--ease-out); }
+
+/* Baldosas de estadística (text-stats, IMC, reflejos…). */
+.stat-grid {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+}
+
+.stat {
+  padding: var(--s-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--cat, var(--border-2));
+  border-radius: var(--r-s);
+}
+
+.stat__value {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat__label {
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* --------------------------------------------------------------------------
+   12. AVISOS, VACÍO, ESQUELETO Y SPINNER
+   -------------------------------------------------------------------------- */
+.notice {
+  --tone: var(--info);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+
+.notice--ok   { --tone: var(--success); }
+.notice--warn { --tone: var(--warning); }
+.notice--err  { --tone: var(--danger); }
+
+.notice__icon {
+  font-size: var(--fs-l);
+  line-height: 1.3;
+}
+
+.notice strong { color: color-mix(in srgb, var(--tone) 78%, var(--text)); }
+
+.empty {
+  padding: var(--s-10) var(--s-6);
+  text-align: center;
+}
+
+.empty__icon { font-size: 44px; line-height: 1; }
+
+.empty__title {
+  margin-top: var(--s-4);
+  font-size: var(--fs-l);
+  font-weight: 700;
+}
+
+.empty__text {
+  margin: var(--s-2) auto 0;
+  max-width: 40ch;
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+
+.empty .btn { margin-top: var(--s-5); }
+
+.skeleton {
+  border-radius: var(--r-s);
+  background: linear-gradient(90deg,
+    var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer77 1.2s linear infinite;
+}
+
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin77 0.7s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   13. TOASTS (toast.js)
+   -------------------------------------------------------------------------- */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--s-4) + var(--safe-b));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+
+.toast {
+  --tone: var(--info);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--overlay);
+  border: 1px solid var(--border-2);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--r-s);
+  box-shadow: var(--shadow-3);
+  font-size: var(--fs-s);
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: toast-in77 0.3s var(--ease-spring);
+}
+
+.toast--ok   { --tone: var(--success); }
+.toast--warn { --tone: var(--warning); }
+.toast--err  { --tone: var(--danger); }
+
+.toast__icon {
+  flex: none;
+  font-size: var(--fs-m);
+  line-height: 1.4;
+  color: var(--tone);
+}
+
+.toast__msg { flex: 1; min-width: 0; }
+
+.toast__action {
+  flex: none;
+  align-self: center;
+  min-height: 36px;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  color: color-mix(in srgb, var(--tone) 78%, var(--text));
+}
+
+.toast__action:active {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.toast.is-leaving {
+  animation: toast-out77 0.2s var(--ease-out) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   14. TABLAS, TRANSPARENCIA Y DIÁLOGOS
+   -------------------------------------------------------------------------- */
+.table-wrap {
+  overflow: auto;
+  max-height: 360px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+}
+
+.table {
+  width: 100%;
+  font-size: var(--fs-s);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Damero para previews con transparencia (QR, color, gradientes). */
+.checker {
+  background-color: var(--surface-2);
+  background-image: conic-gradient(
+    var(--border) 25%, transparent 0 50%,
+    var(--border) 0 75%, transparent 0
+  );
+  background-size: 16px 16px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+/* --------------------------------------------------------------------------
+   15. KEYFRAMES DE LA CASA
+   -------------------------------------------------------------------------- */
+@keyframes rise77 {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop77 {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes spin77 {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer77 {
+  to { background-position: -200% 0; }
+}
+
+@keyframes pan77 {
+  from { background-position: 0% 0; }
+  to   { background-position: 100% 0; }
+}
+
+@keyframes toast-in77 {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-out77 {
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes okflash77 {
+  0%   { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 45%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+@keyframes shake77 {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
